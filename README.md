@@ -2,6 +2,11 @@
 
 *A cinematic survival horror experience hidden inside a custom 404 page.*
 
+<https://abyssal-the-last-ship.onrender.com/>
+
+**Live experience:** [Play ABYSSAL — THE LAST SHIP](https://abyssal-the-last-ship.onrender.com/the-last-ship)  
+**Research portal:** [Open the ABYSSAL website](https://abyssal-the-last-ship.onrender.com/)
+
 You were looking for a page that doesn't exist. Instead, you found a ship lost beneath the ocean.
 
 ABYSSAL is a browser-based survival horror experience built around the unexpected discovery of an abandoned deep-sea vessel. Its Express server turns unknown URLs into the entrance to the game.
@@ -94,6 +99,8 @@ The game is intentionally entered through a missing page. Visiting an unknown pa
 The game interface also includes touch-friendly on-screen controls. Audio starts off and can be enabled using the in-game audio control.
 
 ## Deployment — Render
+
+**Live deployment:** [https://abyssal-the-last-ship.onrender.com/](https://abyssal-the-last-ship.onrender.com/)
 
 Deploy this project as a **Node.js Web Service**, not a Static Site. The Express server is responsible for the custom route handling and HTTP 404 response.
 
