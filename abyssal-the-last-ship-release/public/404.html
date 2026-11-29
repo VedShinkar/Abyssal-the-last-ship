@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — ABYSSAL: The Last Ship</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/ship.css" />
+</head>
+<body>
+  <div id="game-viewport" class="game-viewport">
+    <div id="scene-bg" class="scene-bg" style="background-image: url('/assets/ship-bridge.jpg');" aria-hidden="true"></div>
+    <div id="emergency-wash" class="emergency-wash" aria-hidden="true"></div>
+
+    <div class="creature-layer" aria-hidden="true">
+      <div id="creature-rig" class="creature-rig" data-mode="drifter" data-distance="distant" data-pose="center" data-anim="idle">
+        <div id="creature-shadow" class="creature-shadow"></div>
+        <img id="creature-sprite" class="creature-sprite" src="/assets/ship-creature.jpg" alt="" />
+        <img class="creature-head-overlay" src="/assets/ship-creature.jpg" alt="" />
+        <div class="creature-occlusion"></div>
+      </div>
+      <div id="doorframe-occluder" class="doorframe-occluder"></div>
+    </div>
+
+    <div id="flashlight-layer" class="flashlight-layer" aria-hidden="true"></div>
+    <canvas id="ship-particles" aria-hidden="true"></canvas>
+
+    <!-- Cinematic Room Transition Veil -->
+    <div id="room-transition" class="room-transition" aria-hidden="true">
+      <span id="transition-label" class="room-transition__label"></span>
+    </div>
+
+    <!-- Minimal Top HUD -->
+    <header class="hud-top">
+      <div class="hud-location">
+        <span class="hud-location__eyebrow">ABYSSAL // VESSEL 04</span>
+        <span id="hud-room-name" class="hud-location__name">404 — Uncharted Waters</span>
+        <span id="diegetic-objective" class="hud-objective" hidden></span>
+      </div>
+
+      <div class="hud-meta">
+        <span id="threat-indicator" class="threat-dot" data-threat="0" hidden>Threat 0: Quiet</span>
+        <button id="flashlight-btn" class="hud-pill-btn is-on" type="button" hidden>Flashlight: On</button>
+        <div class="audio-control">
+          <button id="audio-toggle" class="hud-pill-btn" type="button">Audio: Off</button>
+          <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Master audio volume" hidden />
+        </div>
+        <button id="pause-btn" class="hud-pill-btn" type="button" hidden>Pause</button>
+        <a class="hud-pill-btn" href="/">Surface</a>
+      </div>
+    </header>
+
+    <!-- 404 Arrival / Entry Screen -->
+    <main id="entry-screen" class="entry-overlay">
+      <p class="entry-kicker">404 — PAGE NOT FOUND · <span id="missing-path">/unknown</span></p>
+      <h1 class="entry-title">You've drifted off course.</h1>
+      <p class="entry-desc">
+        The page you requested does not exist. Only a decommissioned research
+        vessel sits dead in the water here—its emergency radio still
+        broadcasting on <span style="font-family: var(--font-mono);">47.40 Hz</span>.
+      </p>
+      <div class="entry-actions">
+        <button id="board-btn" class="game-link game-link--amber" type="button">
+          <span>Board the Vessel</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <a class="game-link" href="/">
+          <span>Return to Surface</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="game-link game-link--muted" href="/archive">
+          <span>Transmission Log</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Playable Ship HUD (Shown after boarding) -->
+    <section id="game-hud" class="hud-bottom" hidden aria-live="polite">
+      <p id="narrative-text" class="narrative-line"></p>
+      <div id="controls-hint" class="controls-hint">
+        Controls: WASD / Arrows move · E interact · F flashlight · Esc pause
+      </div>
+      <div class="controls-row">
+        <div id="room-actions" class="room-actions"></div>
+        <div id="room-exits" class="room-exits"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Industrial Radio Receiver Modal -->
+  <div id="radio-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="radio-title">
+    <div id="radio-console" class="radio-console">
+      <div class="radio-console__head">
+        <div>
+          <h2 id="radio-title" class="radio-console__title">Bridge Emergency Receiver // 47.40 Hz</h2>
+          <p id="radio-status" class="radio-readout__label" style="margin: 0.25rem 0 0;">SEARCHING FOR CARRIER</p>
+        </div>
+        <button id="close-radio-btn" class="game-link game-link--muted" type="button">Close [Esc]</button>
+      </div>
+
+      <div class="radio-readouts">
+        <div>
+          <div class="radio-readout__label">Tuned Frequency</div>
+          <div id="freq-readout" class="radio-readout__val">21.40 Hz</div>
+        </div>
+        <div>
+          <div class="radio-readout__label">Signal Strength</div>
+          <div id="strength-readout" class="radio-readout__val">13%</div>
+          <div class="strength-track"><div id="strength-fill" class="strength-fill"></div></div>
+        </div>
+      </div>
+
+      <svg class="waveform-svg" viewBox="0 0 600 76" preserveAspectRatio="none" aria-hidden="true">
+        <line class="waveform-axis" x1="0" y1="38" x2="600" y2="38" />
+        <path id="waveform-path" class="waveform-path" d="M 0 38 L 600 38" />
+      </svg>
+
+      <div>
+        <label for="freq-slider" class="radio-readout__label" style="display: block; margin-bottom: 0.35rem;">
+          Manual Tuning (10.00 – 90.00 Hz) · Wrong frequencies attract attention
+        </label>
+        <input id="freq-slider" class="freq-slider" type="range" min="10" max="90" step="0.1" value="21.4" />
+        <div class="freq-scale" aria-hidden="true">
+          <span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90 Hz</span>
+        </div>
+      </div>
+
+      <div class="radio-controls">
+        <div class="step-group" role="group" aria-label="Frequency step controls">
+          <button class="step-btn" type="button" data-tune-step="-1">-1.00</button>
+          <button class="step-btn" type="button" data-tune-step="-0.1">-0.10</button>
+          <button class="step-btn" type="button" data-tune-step="0.1">+0.10</button>
+          <button class="step-btn" type="button" data-tune-step="1">+1.00</button>
+        </div>
+        <button id="decode-btn" class="game-link game-link--amber" type="button">Decode Signal →</button>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+          <span class="radio-readout__label">Recovered Transmission</span>
+          <button id="retry-btn" class="game-link game-link--muted" type="button">Retry Frequency</button>
+        </div>
+        <ul id="transmission-lines" class="transmission-lines"></ul>
+
+        <div id="secondary-signal" class="secondary-signal" hidden>
+          <p class="secondary-signal__title">Secondary Signal Detected</p>
+          <p style="margin: 0 0 0.4rem;">SOURCE: YOUR TERMINAL.</p>
+          <div>"CARRIER ECHO CONFIRMED."</div>
+          <div>"DO NOT SEVER THE LINK."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crew Log / Note & Pause Overlay -->
+  <div id="note-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="note-title">
+    <div class="note-card">
+      <p id="note-title" class="note-card__kicker"></p>
+      <p id="note-body" class="note-card__body"></p>
+      <div id="note-actions" class="entry-actions" style="margin-top: 0.5rem;">
+        <button id="close-note-btn" class="game-link game-link--amber" type="button">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cinematic Escape Ending Screen -->
+  <div id="ending-screen" class="ending-screen" hidden role="dialog" aria-modal="true" aria-labelledby="ending-title">
+    <div class="ending-screen__bg" aria-hidden="true"></div>
+    <div class="ending-screen__scrim" aria-hidden="true"></div>
+    <div class="ending-screen__content">
+      <p class="entry-kicker" style="color: var(--amber);">TRANSMISSION COMPLETE · VESSEL 04 LOST</p>
+      <h2 id="ending-title" class="entry-title">You cleared the wreck.</h2>
+      <p class="entry-desc">
+        The skiff pulls away into the open Pacific as Vessel&nbsp;04 slips
+        beneath the swell. On your handheld receiver, <span style="font-family: var(--font-mono); color: var(--text-primary);">47.40 Hz</span>
+        still pulses—not from the ocean floor behind you, but from your own terminal.
+      </p>
+      <p id="ending-stats" class="hud-objective" style="margin-bottom: 2rem;"></p>
+      <div class="entry-actions">
+        <button id="restart-btn" class="game-link game-link--amber" type="button">
+          <span>Restart Vessel</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <a class="game-link" href="/">
+          <span>Return to Surface</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="game-link game-link--muted" href="/archive">
+          <span>Transmission Log</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/ship-game.js"></script>
+</body>
+</html>

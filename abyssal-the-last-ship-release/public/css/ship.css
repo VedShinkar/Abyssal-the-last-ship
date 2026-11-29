@@ -1,0 +1,945 @@
+/* ==========================================================================
+   ABYSSAL: THE LAST SHIP — Survival-Horror 404 Experience
+   Photorealistic ship interiors, flashlight cone, minimal contextual HUD
+   ========================================================================== */
+
+:root {
+  --void: #040507;
+  --steel-dark: #0a0c0f;
+  --hairline: rgba(220, 226, 232, 0.14);
+  --hairline-strong: rgba(220, 226, 232, 0.30);
+  --text-primary: #eaeef2;
+  --text-secondary: #98a2ac;
+  --text-dim: #606a74;
+  --amber: #c9a66b;
+  --red: #b83b3b;
+  --red-bright: #e06363;
+  --font-sans: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Viewport Stage
+   ========================================================================== */
+.game-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: var(--void);
+}
+
+/* Room Photography Layer */
+.scene-bg {
+  position: fixed;
+  inset: -2%;
+  z-index: 1;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transition: opacity 0.55s ease, transform 0.25s ease-out, filter 0.45s ease;
+  filter: brightness(0.76) contrast(1.06);
+}
+
+.scene-bg--engine {
+  filter: brightness(0.62) contrast(1.18) sepia(0.42) hue-rotate(-36deg) saturate(1.15);
+}
+
+.scene-bg--engine.is-powered {
+  filter: brightness(0.72) contrast(1.16) sepia(0.32) hue-rotate(-30deg) saturate(1.12);
+}
+
+.scene-bg.is-dimmed {
+  filter: brightness(0.45) contrast(1.1);
+}
+
+/* Emergency Red Lighting Pulse (Threat >= 3 or Engine Room) */
+.emergency-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 75% 20%, rgba(184, 59, 59, 0.28) 0%, transparent 65%);
+  transition: opacity 0.6s ease;
+}
+
+.emergency-wash.is-active {
+  opacity: 1;
+  animation: emergency-pulse 3.2s ease-in-out infinite;
+}
+
+/* Creature Layer — Composited spatially into room doorways/corridors/water */
+/* Creature Rig — Multi-layered anatomical silhouette, shadow & occlusion */
+.creature-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Doorframe / Bulkhead Structural Occluder (positions creature BEHIND frame) */
+.doorframe-occluder {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(4, 5, 7, 0.96) 0%,
+    rgba(4, 5, 7, 0.88) 38%,
+    rgba(4, 5, 7, 0.35) 45%,
+    transparent 52%
+  );
+  transition: opacity 0.45s ease;
+}
+
+.doorframe-occluder.is-active { opacity: 1; }
+
+.creature-rig {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: clamp(230px, 34vw, 450px);
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%) scale(0.55);
+  transform-origin: bottom center;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.55s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), left 0.9s ease;
+}
+
+.creature-rig.is-visible { opacity: 1; }
+
+.creature-shadow {
+  display: none;
+}
+
+.creature-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  /* Unnaturally tall, gaunt proportions + deep darkness integration */
+  transform: scaleX(0.86) scaleY(1.12);
+  transform-origin: bottom center;
+  filter: brightness(0.18) contrast(1.45) saturate(0.18);
+  -webkit-mask-image: linear-gradient(180deg, transparent 24%, #000 32%, #000 78%, transparent 96%);
+  mask-image: linear-gradient(180deg, transparent 24%, #000 32%, #000 78%, transparent 96%);
+  transition: filter 0.55s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.creature-head-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  filter: brightness(0.18) contrast(1.45) saturate(0.18);
+  -webkit-mask-image: linear-gradient(180deg, transparent 2%, #000 10%, #000 26%, transparent 34%);
+  mask-image: linear-gradient(180deg, transparent 2%, #000 10%, #000 26%, transparent 34%);
+  transform: scaleX(0.86) scaleY(1.12);
+  transform-origin: 53% 30%;
+  transition: filter 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.creature-occlusion {
+  display: none;
+}
+
+/* Flashlight reveal: progressive surface reveal + freeze + subtle head turn */
+.creature-rig.is-lit .creature-sprite,
+.creature-rig.is-lit .creature-head-overlay {
+  filter: brightness(0.80) contrast(1.32) saturate(0.28);
+}
+
+.creature-rig.is-frozen .creature-head-overlay {
+  transform: scaleX(0.86) scaleY(1.12) rotate(5deg);
+}
+
+/* Animation States */
+.creature-rig[data-anim="watching"] .creature-head-overlay {
+  transform: scaleX(0.86) scaleY(1.12) rotate(-5deg);
+}
+
+.creature-rig[data-anim="retreating"] {
+  transform: translateX(-78%) scale(0.45) !important;
+  opacity: 0 !important;
+}
+
+.creature-rig[data-anim="approaching"] {
+  transform: translateX(-50%) scale(0.72) !important;
+}
+
+.creature-rig[data-anim="breach"] {
+  transform: translateX(-50%) scale(1.18) !important;
+}
+
+/* Spatial distances */
+.creature-rig[data-distance="distant"] {
+  bottom: 24%;
+  transform: translateX(-50%) scale(0.26);
+  opacity: 0;
+}
+.creature-rig[data-distance="distant"].is-visible { opacity: 0.56; }
+
+.creature-rig[data-distance="mid"] {
+  bottom: 14%;
+  transform: translateX(-48%) scale(0.60);
+}
+
+.creature-rig[data-distance="close"] {
+  bottom: 10%;
+  transform: translateX(-50%) scale(1.14);
+}
+
+/* Doorway lean: partially obscured behind #doorframe-occluder */
+.creature-rig[data-pose="doorway"] {
+  left: 46%;
+  transform: translateX(-18%) scale(0.62) rotate(2deg);
+}
+
+.creature-rig[data-pose="shadow"] .creature-sprite,
+.creature-rig[data-pose="shadow"] .creature-head-overlay {
+  filter: brightness(0.42) contrast(1.45) saturate(0.1);
+}
+
+.creature-rig[data-mode="crawler"] {
+  bottom: -10%;
+  transform: translateX(-48%) scale(0.66);
+  -webkit-mask-image: linear-gradient(to top, transparent 20%, #000 50%);
+  mask-image: linear-gradient(to top, transparent 20%, #000 50%);
+}
+
+.creature-rig[data-mode="watcher"] {
+  left: 34%;
+  bottom: 18%;
+  transform: translateX(-50%) scale(0.38);
+  filter: blur(0.8px);
+}
+
+/* Flashlight & Darkness Vignette */
+.flashlight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle 150px at var(--fx, 50%) var(--fy, 48%),
+      rgba(255, 246, 226, 0.08) 0%,
+      rgba(255, 242, 214, 0.02) 65%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 380px at var(--fx, 50%) var(--fy, 48%),
+      rgba(255, 245, 224, 0.03) 0%,
+      rgba(4, 5, 7, 0.48) 46%,
+      rgba(4, 5, 7, 0.90) 100%
+    );
+  transition: background 0.2s ease;
+}
+
+.flashlight-layer.is-off {
+  background: radial-gradient(
+    circle 420px at 50% 50%,
+    rgba(4, 5, 7, 0.68) 0%,
+    rgba(4, 5, 7, 0.94) 100%
+  );
+}
+
+/* Subtle Dust / Condensation Canvas */
+#ship-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Minimal Top HUD
+   ========================================================================== */
+.hud-top {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1.15rem clamp(1.25rem, 4vw, 2.5rem);
+  background: linear-gradient(180deg, rgba(4, 5, 7, 0.82) 0%, transparent 100%);
+}
+
+.hud-location {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hud-location__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.hud-location__name {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.hud-objective {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--amber);
+  letter-spacing: 0.04em;
+  margin-top: 0.25rem;
+}
+
+.flashlight-layer.is-hiding {
+  background: radial-gradient(
+    circle 200px at 50% 50%,
+    rgba(4, 5, 7, 0.82) 0%,
+    rgba(4, 5, 7, 0.97) 100%
+  );
+}
+
+.hud-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.hud-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0 0.25rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.hud-pill-btn:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--hairline-strong);
+}
+
+.hud-pill-btn.is-on { color: var(--amber); }
+
+.audio-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 64px;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--hairline-strong);
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 1px solid var(--void);
+}
+
+.volume-slider::-moz-range-track {
+  height: 2px;
+  background: var(--hairline-strong);
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 1px solid var(--void);
+}
+
+.threat-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.threat-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.threat-dot[data-threat="1"] { color: var(--amber); }
+.threat-dot[data-threat="1"]::before { background: var(--amber); }
+.threat-dot[data-threat="2"],
+.threat-dot[data-threat="3"],
+.threat-dot[data-threat="4"] { color: var(--red-bright); }
+.threat-dot[data-threat="2"]::before,
+.threat-dot[data-threat="3"]::before,
+.threat-dot[data-threat="4"]::before { background: var(--red-bright); }
+
+/* ==========================================================================
+   404 Entry Screen (2-Second Clarity Before Boarding)
+   ========================================================================== */
+.entry-overlay {
+  position: relative;
+  z-index: 15;
+  margin: auto 0;
+  padding: 2rem clamp(1.25rem, 4vw, 2.5rem) 4rem;
+  max-width: 720px;
+}
+
+.entry-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red-bright);
+  margin: 0 0 1rem;
+}
+
+#missing-path { word-break: break-all; }
+
+.entry-title {
+  font-size: clamp(2rem, 5.5vw, 4.1rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 0 1.15rem;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.78);
+}
+
+.entry-desc {
+  font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+  line-height: 1.68;
+  color: var(--text-secondary);
+  margin: 0 0 2.25rem;
+  max-width: 52ch;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.85);
+}
+
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2.25rem;
+}
+
+/* ==========================================================================
+   Editorial Game Action Links
+   ========================================================================== */
+.game-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hairline-strong);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.game-link:hover {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.game-link--amber {
+  color: var(--amber);
+  border-bottom-color: rgba(201, 166, 107, 0.5);
+}
+
+.game-link--amber:hover {
+  color: #e6c68d;
+  border-bottom-color: #e6c68d;
+}
+
+.game-link--muted {
+  color: var(--text-secondary);
+  border-bottom-color: transparent;
+  font-size: 0.84rem;
+}
+
+.game-link--muted:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--hairline-strong);
+}
+
+/* ==========================================================================
+   In-Game Bottom Contextual HUD
+   ========================================================================== */
+.hud-bottom {
+  position: relative;
+  z-index: 20;
+  margin-top: auto;
+  padding: 2rem clamp(1.25rem, 4vw, 2.5rem) 1.5rem;
+  background: linear-gradient(0deg, rgba(4, 5, 7, 0.92) 0%, rgba(4, 5, 7, 0.62) 65%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.narrative-line {
+  margin: 0;
+  max-width: 64ch;
+  font-size: clamp(0.95rem, 1.3vw, 1.05rem);
+  line-height: 1.6;
+  color: var(--text-primary);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.room-actions,
+.room-exits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.5rem;
+}
+
+.controls-hint {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  opacity: 0.72;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  transition: opacity 0.6s ease;
+}
+
+/* ==========================================================================
+   Industrial Radio Receiver Modal / Overlay
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(4, 5, 7, 0.84);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.radio-console {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90svh;
+  overflow-y: auto;
+  background: #0d1014;
+  border: 1px solid var(--hairline-strong);
+  border-top: 2px solid var(--amber);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.radio-console.is-locked {
+  border-top-color: var(--red-bright);
+}
+
+.radio-console__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.radio-console__title {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.radio-readouts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem 2rem;
+}
+
+.radio-readout__label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.radio-readout__val {
+  font-family: var(--font-mono);
+  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.radio-console.is-locked .radio-readout__val { color: var(--red-bright); }
+
+.strength-track {
+  width: 100%;
+  height: 3px;
+  margin-top: 0.5rem;
+  background: var(--hairline);
+}
+
+.strength-fill {
+  height: 100%;
+  width: 13%;
+  background: var(--amber);
+  transition: width 0.12s ease, background-color 0.3s ease;
+}
+
+.radio-console.is-locked .strength-fill { background: var(--red-bright); }
+
+.waveform-svg {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+
+.waveform-axis {
+  stroke: rgba(220, 226, 232, 0.10);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.waveform-path {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.6;
+}
+
+.radio-console.is-locked .waveform-path { stroke: var(--red-bright); }
+
+.freq-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.freq-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  background: var(--hairline-strong);
+}
+
+.freq-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  border: 2px solid #0d1014;
+}
+
+.freq-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-dim);
+}
+
+.radio-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.step-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.step-btn {
+  min-height: 44px;
+  min-width: 50px;
+  padding: 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+}
+
+.step-btn:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--hairline-strong);
+}
+
+.transmission-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.transmission-line--fragment { color: var(--text-dim); }
+.transmission-line--locked { color: var(--text-primary); }
+
+.secondary-signal {
+  margin-top: 1.25rem;
+  padding-left: 1.15rem;
+  border-left: 2px solid var(--red-bright);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: #f0b0b0;
+}
+
+.secondary-signal__title {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red-bright);
+  margin: 0 0 0.3rem;
+}
+
+/* Note / Log & Pause Modal */
+.note-card {
+  width: 100%;
+  max-width: 520px;
+  background: #0d1014;
+  border: 1px solid var(--hairline-strong);
+  border-top: 2px solid var(--amber);
+  padding: clamp(1.35rem, 3vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.note-card__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin: 0;
+}
+
+.note-card__body {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.7;
+}
+
+/* Cinematic Room Transition Veil (non-blocking) */
+.room-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: #030406;
+  opacity: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.24s ease;
+}
+
+.room-transition.is-active {
+  opacity: 0.94;
+}
+
+.room-transition__label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Room-Specific Atmospheric Treatments */
+.scene-bg--corridor {
+  animation: corridor-flicker 9s ease-in-out infinite;
+}
+
+.scene-bg--flooded {
+  animation: water-shimmer 7s ease-in-out infinite alternate;
+}
+
+/* Cinematic Escape Ending Screen */
+.ending-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--void);
+  display: flex;
+  align-items: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  overflow-y: auto;
+}
+
+.ending-screen__bg {
+  position: fixed;
+  inset: 0;
+  background: url('/assets/abyss-seabed.jpg') center/cover no-repeat;
+  opacity: 0.42;
+  animation: ending-recede 18s ease-out forwards;
+}
+
+.ending-screen__scrim {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(4, 5, 7, 0.94) 0%, rgba(4, 5, 7, 0.65) 60%, rgba(4, 5, 7, 0.85) 100%);
+}
+
+.ending-screen__content {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+}
+
+@keyframes corridor-flicker {
+  0%, 92%, 96%, 100% { filter: brightness(0.76) contrast(1.06); }
+  94% { filter: brightness(0.54) contrast(1.12); }
+}
+
+@keyframes water-shimmer {
+  from { filter: brightness(0.74) contrast(1.06); }
+  to { filter: brightness(0.84) contrast(1.10); }
+}
+
+@keyframes ending-recede {
+  from { transform: scale(1.06); opacity: 0.55; }
+  to { transform: scale(1.0); opacity: 0.32; }
+}
+.game-viewport.is-breach .scene-bg {
+  animation: breach-jolt 0.36s ease-out;
+}
+
+@keyframes emergency-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes breach-jolt {
+  0% { transform: translate3d(0, 0, 0) scale(1.03); }
+  25% { transform: translate3d(-8px, 4px, 0) scale(1.05); }
+  50% { transform: translate3d(7px, -4px, 0) scale(1.04); }
+  100% { transform: translate3d(0, 0, 0) scale(1.0); }
+}
+
+/* ==========================================================================
+   Mobile & Reduced Motion
+   ========================================================================== */
+@media (max-width: 640px) {
+  .radio-readouts { grid-template-columns: 1fr; }
+  .controls-row { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding-top: 0.65rem; }
+  .hud-top { padding: 0.75rem 1rem; gap: 0.45rem 1rem; }
+  .hud-meta { gap: 0.25rem 0.9rem; }
+  .hud-pill-btn { min-height: 36px; font-size: 0.68rem; }
+  .hud-bottom { padding: 1.25rem 1rem 1rem; gap: 0.85rem; }
+  .room-actions, .room-exits { gap: 0.25rem 1.15rem; }
+  .entry-overlay { padding: 1.5rem 1rem 2.5rem; }
+  .entry-actions { gap: 0.5rem 1.5rem; }
+  .modal-backdrop { padding: 0.85rem; }
+  .creature-rig[data-distance="mid"] { bottom: 42%; transform: translateX(-50%) scale(0.75); }
+  .creature-rig[data-distance="close"] { bottom: 38%; transform: translateX(-50%) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

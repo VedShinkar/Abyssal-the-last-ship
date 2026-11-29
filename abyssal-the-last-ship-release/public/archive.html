@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transmission Log — ABYSSAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <canvas id="abyss-canvas" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <section class="hero-stage hero-stage--compact">
+    <div class="hero-stage__media hero-stage__media--relay" aria-hidden="true"></div>
+    <div class="hero-stage__scrim" aria-hidden="true"></div>
+
+    <header class="hdr">
+      <div class="wrap hdr__inner">
+        <a class="brand" href="/">
+          <span class="brand__dot" aria-hidden="true"></span>
+          <span class="brand__title">ABYSSAL</span>
+          <span class="brand__sub">Station 04 · 4,040 m</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a class="nav__link" href="/">Surface Portal</a>
+          <a class="nav__link" href="/archive" aria-current="page">Transmission Log</a>
+          <a class="nav__link" href="/sector-09/uncharted-relay">Probe Sector</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="hero-stage__body">
+      <div class="wrap">
+        <div class="hero-stage__inner">
+          <p class="error-kicker error-kicker--cyan">Station 04 // Acoustic Research Log</p>
+          <h1 class="display">Transmission Log</h1>
+          <p class="lead">
+            Chronological record of verified hydrophone captures and unresolved
+            carrier anomalies logged at 4,040&nbsp;metres depth.
+          </p>
+          <div class="hero-stage__actions">
+            <a class="action-link action-link--alert" href="/uncharted-sector/47-40">
+              <span>Investigate Uncharted Signal</span>
+              <span class="action-link__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="action-link action-link--muted" href="/">
+              <span>Return to Surface</span>
+              <span class="action-link__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content" class="section">
+    <div class="wrap">
+      <div class="section__header">
+        <p class="section__kicker">Recorded Captures — 4 Entries</p>
+      </div>
+
+      <div class="log-list">
+        <article class="log-entry">
+          <div class="log-entry__aside">
+            <span class="log-entry__id">LOG-0411</span>
+            <span class="log-entry__date">2026-10-14 · 03:18 UTC</span>
+            <span class="status-tag">Verified Recording</span>
+          </div>
+          <div>
+            <div class="log-entry__specs">
+              <span>Depth: 3,820 m</span>
+              <span>Freq: 18.20 Hz</span>
+              <span>Sector: Trench Wall East</span>
+            </div>
+            <p class="log-entry__desc">
+              Sub-crustal micro-tremor consistent with routine Pacific plate
+              subduction. Waveform archived to surface database.
+            </p>
+          </div>
+        </article>
+
+        <article class="log-entry">
+          <div class="log-entry__aside">
+            <span class="log-entry__id">LOG-0418</span>
+            <span class="log-entry__date">2026-11-02 · 22:47 UTC</span>
+            <span class="status-tag">Verified Recording</span>
+          </div>
+          <div>
+            <div class="log-entry__specs">
+              <span>Depth: 4,010 m</span>
+              <span>Freq: 31.05 Hz</span>
+              <span>Sector: Vent Field B-2</span>
+            </div>
+            <p class="log-entry__desc">
+              Periodic acoustic resonance caused by superheated plume discharge
+              near autonomous buoy&nbsp;07.
+            </p>
+          </div>
+        </article>
+
+        <article class="log-entry log-entry--anomaly">
+          <div class="log-entry__aside">
+            <span class="log-entry__id">LOG-0423</span>
+            <span class="log-entry__date">2026-11-19 · 01:09 UTC</span>
+            <span class="status-tag status-tag--anomaly">Unexplained Anomaly</span>
+          </div>
+          <div>
+            <div class="log-entry__specs">
+              <span>Depth: 4,040 m</span>
+              <span>Freq: 47.40 Hz</span>
+              <span>Sector: Decommissioned Relay</span>
+            </div>
+            <p class="log-entry__desc">
+              Structured carrier burst detected on a channel assigned to a
+              station decommissioned in 2019. No surface vessels or ROVs logged
+              within 400&nbsp;kilometres.
+            </p>
+          </div>
+        </article>
+
+        <article class="log-entry log-entry--anomaly">
+          <div class="log-entry__aside">
+            <span class="log-entry__id">LOG-0424</span>
+            <span class="log-entry__date">2026-11-28 · 04:04 UTC</span>
+            <span class="status-tag status-tag--anomaly">Active Echo</span>
+          </div>
+          <div>
+            <div class="log-entry__specs">
+              <span>Depth: 4,040 m</span>
+              <span>Freq: 47.40 Hz</span>
+              <span>Sector: Uncharted</span>
+            </div>
+            <p class="log-entry__desc">
+              Signal persists beneath ambient noise floor. Automated decoder
+              flagged partial text fragments before surface telemetry dropped.
+              Manual tuning required.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="ftr">
+    <div class="wrap ftr__inner">
+      <span>ABYSSAL // Station 04 — Hadal Relay</span>
+      <span class="mono">Archive Integrity: Verified</span>
+    </div>
+  </footer>
+
+  <script src="/js/abyss.js"></script>
+</body>
+</html>

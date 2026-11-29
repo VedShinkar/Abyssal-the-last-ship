@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABYSSAL — Deep-Sea Listening &amp; Research Division</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <canvas id="abyss-canvas" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <section class="hero-stage">
+    <div class="hero-stage__media hero-stage__media--seabed" aria-hidden="true"></div>
+    <div class="hero-stage__scrim" aria-hidden="true"></div>
+
+    <header class="hdr">
+      <div class="wrap hdr__inner">
+        <a class="brand" href="/">
+          <span class="brand__dot" aria-hidden="true"></span>
+          <span class="brand__title">ABYSSAL</span>
+          <span class="brand__sub">Station 04 · 4,040 m</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a class="nav__link" href="/" aria-current="page">Surface Portal</a>
+          <a class="nav__link" href="/archive">Transmission Log</a>
+          <a class="nav__link" href="/sector-09/uncharted-relay">Probe Sector</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="hero-stage__body">
+      <div class="wrap">
+        <div class="hero-stage__inner">
+          <p class="error-kicker error-kicker--cyan">Deep-Sea Listening &amp; Research Division</p>
+          <h1 class="display">Where Light Does Not Reach</h1>
+          <p class="lead">
+            ABYSSAL operates autonomous deep-ocean hydrophone arrays along the
+            Mariana Trench perimeter, monitoring tectonic shear and acoustic
+            anomalies at 4,040&nbsp;metres below sea level.
+          </p>
+          <div class="hero-stage__actions">
+            <a class="action-link action-link--primary" href="/archive">
+              <span>Inspect Transmission Log</span>
+              <span class="action-link__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="action-link action-link--muted" href="/sector-09/uncharted-relay">
+              <span>Probe Uncharted Sector</span>
+              <span class="action-link__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-stage__footer">
+      <div class="wrap meta-row">
+        <div class="meta-item">
+          <span class="meta-item__k">Depth</span>
+          <span class="meta-item__v">4,040 m</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-item__k">Coordinates</span>
+          <span class="meta-item__v">11°22.4'N 142°35.5'E</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-item__k">Anomaly</span>
+          <span class="meta-item__v meta-item__v--alert">47.40 Hz // Unresolved</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content">
+    <section class="section">
+      <div class="wrap field-brief">
+        <figure class="field-brief__figure">
+          <img class="field-brief__img" src="/assets/abyss-relay.jpg" alt="Weathered deep-sea hydrophone relay frame resting on abyssal sediment at 4,040 metres" />
+          <figcaption class="field-brief__caption">ROV-04 STILL // DECOMMISSIONED RELAY FRAME · DEPTH 4,040 M</figcaption>
+        </figure>
+
+        <div>
+          <p class="section__kicker">Current Advisory</p>
+          <h2 class="section__title">Unexplained carrier from a decommissioned sector</h2>
+          <p class="section__desc" style="margin-bottom: 1.75rem;">
+            Surface link integrity remains nominal, but automated sweep logs
+            continue to record structured low-frequency bursts from sectors
+            marked decommissioned in 2019. Requests to uncharted coordinates are
+            routed directly to the emergency hydrophone receiver.
+          </p>
+          <a class="action-link action-link--alert" href="/sector-09/uncharted-relay">
+            <span>Open Emergency Receiver</span>
+            <span class="action-link__arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr">
+    <div class="wrap ftr__inner">
+      <span>ABYSSAL // Deep-Sea Listening &amp; Research Division</span>
+      <span class="mono">Array Status: Monitoring</span>
+    </div>
+  </footer>
+
+  <script src="/js/abyss.js"></script>
+</body>
+</html>

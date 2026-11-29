@@ -1,0 +1,12 @@
+{
+  "name": "the-signal-beneath",
+  "version": "1.0.0",
+  "description": "THE SIGNAL BENEATH — ABYSSAL Deep-Sea Listening & Research Division 404 experience",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
