@@ -11,6 +11,16 @@ You were looking for a page that doesn't exist. Instead, you found a ship lost b
 
 ABYSSAL is a browser-based survival horror experience built around the unexpected discovery of an abandoned deep-sea vessel. Its Express server turns unknown URLs into the entrance to the game.
 
+## Cinematic walkthrough
+
+[Watch or download the 60-second walkthrough](media/ABYSSAL_60s_Cinematic_Walkthrough.mp4)
+
+A silent cinematic montage of live website captures, covering the research portal, transmission archive, ship exploration, radio puzzle, relay recovery and escape ending.
+
+- Duration: 60 seconds
+- Format: MP4 (H.264), 1920 × 1080, 30 fps
+- Audio: none
+
 ## Experience
 
 Explore the ship, investigate its rooms, piece together a transmission, restore power and attempt to recover the relay fragment before the threat aboard the vessel reaches you.
